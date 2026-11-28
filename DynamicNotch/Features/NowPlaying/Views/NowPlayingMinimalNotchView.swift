@@ -32,9 +32,9 @@ struct NowPlayingMinimalNotchView: View {
         HStack {
             ArtworkView(
                 nowPlayingViewModel: nowPlayingViewModel,
-                width: isNotchlessScreen ? 20 : 22,
-                height: isNotchlessScreen ? 20 : 22,
-                cornerRadius: 5,
+                width: isNotchlessScreen ? 18 : 20,
+                height: isNotchlessScreen ? 18 : 20,
+                cornerRadius: 6,
                 usesFlipAnimation: true
             )
             
@@ -51,7 +51,7 @@ struct NowPlayingMinimalNotchView: View {
             )
             .frame(width: 18, height: 18)
         }
-        .padding(.leading, isNotchlessScreen ? 3.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 9.scaled(by: scale) : 16.scaled(by: scale))
+        .padding(.leading, isNotchlessScreen ? 8.scaled(by: scale) : 18.scaled(by: scale))
+        .padding(.trailing, isNotchlessScreen ? 12.scaled(by: scale) : 20.scaled(by: scale))
     }
 }
