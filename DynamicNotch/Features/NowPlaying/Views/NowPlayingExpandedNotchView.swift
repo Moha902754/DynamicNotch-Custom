@@ -98,7 +98,9 @@ struct NowPlayingExpandedNotchView: View {
             .frame(height: 84)
         }
         .padding(.horizontal, isNotchlessScreen ? 16 : 22)
-        .padding(.vertical, isNotchlessScreen ? 16 : 12)
+        .padding(.bottom, isNotchlessScreen ? 14 : 10)
+        .padding(.top, isNotchlessScreen ? 14 : 10)
+        .offset(y: -2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
