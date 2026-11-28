@@ -65,7 +65,7 @@ struct NowPlayingExpandedNotchView: View {
         let displayedElapsedTime = snapshot.duration > 0 ? TimeInterval(displayedProgress) * snapshot.duration : elapsedTime
         let appearance = settings.nowPlayingAppearanceOptions
 
-        return HStack(alignment: .top, spacing: 14) {
+        return HStack(alignment: .center, spacing: 14) {
             artworkSection(snapshot: snapshot)
                 .modifier(NowPlayingStaggeredEntrance(index: 0, isVisible: hasAppeared))
 
@@ -98,8 +98,8 @@ struct NowPlayingExpandedNotchView: View {
             .frame(height: 84)
         }
         .padding(.horizontal, isNotchlessScreen ? 16 : 22)
-        .padding(.bottom, isNotchlessScreen ? 16 : 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .padding(.vertical, isNotchlessScreen ? 16 : 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     @ViewBuilder
