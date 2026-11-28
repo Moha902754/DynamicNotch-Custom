@@ -356,6 +356,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     var count: Int
     var notchViewModel: NotchViewModel? = nil
     
+    init(count: Int, notchViewModel: NotchViewModel? = nil) {
+        self.count = count
+        self.notchViewModel = notchViewModel
+    }
+    
     @MainActor
     func dotView() -> AnyView {
         AnyView(NotificationDotView(count: count))
@@ -392,12 +397,13 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     @MainActor
     func expandedView() -> AnyView {
-        AnyView(NotificationExpandedView(count: count))
+        AnyView(NotificationExpandedView(count: count, notchViewModel: notchViewModel))
     }
 }
 
 struct NotificationExpandedView: View {
     let count: Int
+    let notchViewModel: NotchViewModel?
     
     var body: some View {
         HStack(spacing: 12) {
@@ -411,5 +417,19 @@ struct NotificationExpandedView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard let vm = notchViewModel else { return }
+            let id = NotchContentRegistry.Notifications.system.id
+            let content = vm.visibleActivities.first(where: { $0.id == id })
+            
+            vm.setPreferredLiveActivity(id: nil)
+            if let content {
+                vm.send(.hideLiveActivity(id: id))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    vm.send(.showLiveActivity(content))
+                }
+            }
+        }
     }
 }
