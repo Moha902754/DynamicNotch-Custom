@@ -147,7 +147,7 @@ enum NotchContentRegistry {
         )
         static let system = NotchContentDescriptor(
             id: "system.notifications",
-            priorityKey: .nowPlaying
+            priority: 15 // Lower than timer (4), download (5), and nowPlaying (8)
         )
     }
 
