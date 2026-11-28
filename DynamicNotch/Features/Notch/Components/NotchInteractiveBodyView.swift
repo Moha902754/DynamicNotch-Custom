@@ -263,7 +263,7 @@ struct DownloadDotRingView: View {
             } else if isFinished {
                 Image(systemName: "checkmark").font(.system(size: 8, weight: .heavy)).foregroundStyle(Color.green)
             } else {
-                Image(systemName: "arrow.down").font(.system(size: 7.5, weight: .bold)).foregroundStyle(ringColor)
+                Image(systemName: "arrow.down").font(.system(size: 7.5, weight: .bold)).foregroundStyle(.white)
             }
         }
         .frame(width: ringSize, height: ringSize)
