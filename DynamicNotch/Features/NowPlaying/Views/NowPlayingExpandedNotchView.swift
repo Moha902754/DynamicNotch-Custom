@@ -95,10 +95,10 @@ struct NowPlayingExpandedNotchView: View {
                 controlsSection(snapshot: snapshot, appearance: appearance)
                     .modifier(NowPlayingStaggeredEntrance(index: 3, isVisible: hasAppeared))
             }
-            .frame(height: 96)
+            .frame(height: 84)
         }
         .padding(.horizontal, isNotchlessScreen ? 16 : 22)
-        .padding(.bottom, isNotchlessScreen ? 22 : 20)
+        .padding(.bottom, isNotchlessScreen ? 16 : 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 
