@@ -45,8 +45,8 @@ struct PressedButtonStyle: ButtonStyle {
                 .foregroundStyle(foreground)
                 .background(backgroundColor)
                 .cornerRadius(cornerRadius)
-                .scaleEffect(configuration.isPressed ? 0.80 : 1.0)
-                .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
+                .scaleEffect(configuration.isPressed ? 0.82 : 1.0)
+                .animation(.spring(response: 0.28, dampingFraction: 0.5), value: configuration.isPressed)
                 #if os(macOS)
                 .onHover { hover in
                     isHovering = hover

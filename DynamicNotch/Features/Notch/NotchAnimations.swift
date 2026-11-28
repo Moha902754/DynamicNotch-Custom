@@ -44,19 +44,19 @@ struct NotchAnimations {
         // Dynamic Island physics (System Aperture / Apple SpringBoard curves)
         // Expansion: snappy with slight elastic momentum
         let expandResponse: Double = 0.46
-        let expandDamping: Double = 0.76
+        let expandDamping: Double = 0.68
 
         // Collapse / Dismiss: slightly faster and more damped
         let collapseResponse: Double = 0.52
-        let collapseDamping: Double = 0.76
+        let collapseDamping: Double = 0.82
 
         // Quick content updates & notifications
         let contentResponse: Double = 0.48
-        let contentDamping: Double = 0.76
+        let contentDamping: Double = 0.72
 
         // Rubber-band gesture snap-back
         let gestureResponse: Double = 0.42
-        let gestureDamping: Double = 0.76
+        let gestureDamping: Double = 0.68
         
         let blendDuration: Double = 0.3
         let transitionDelay: Double = 0.3
