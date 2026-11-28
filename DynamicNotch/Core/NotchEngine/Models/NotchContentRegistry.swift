@@ -145,6 +145,10 @@ enum NotchContentRegistry {
         static let externalDrive = NotchContentDescriptor(
             id: "externalDrives.drive"
         )
+        static let system = NotchContentDescriptor(
+            id: "system.notifications",
+            priorityKey: .nowPlaying
+        )
     }
 
     enum SoftwareUpdate {

@@ -323,3 +323,92 @@ struct CalendarDotView: View {
         .frame(width: 17, height: 17)
     }
 }
+
+// MARK: - Notification System
+
+struct NotificationDotView: View {
+    var count: Int
+    
+    var body: some View {
+        ZStack {
+            Image(systemName: "bell.fill")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.white)
+            
+            if count > 0 {
+                Text("\(count)")
+                    .font(.system(size: 7, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 3)
+                    .background(Capsule().fill(Color.red))
+                    .offset(x: 6, y: -6)
+            }
+        }
+    }
+}
+
+struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
+    let id = NotchContentRegistry.Notifications.system.id
+    var priority: Int { NotchContentRegistry.Notifications.system.priority }
+    var supportsDot: Bool { true }
+    var isExpandable: Bool { true }
+    
+    var count: Int
+    
+    @MainActor
+    func dotView() -> AnyView {
+        AnyView(NotificationDotView(count: count))
+    }
+    
+    func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        .init(width: baseWidth + 60, height: baseHeight)
+    }
+    
+    func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        .init(width: baseWidth + 50, height: baseHeight)
+    }
+    
+    func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        .init(width: baseWidth + 120, height: baseHeight + 60)
+    }
+    
+    func expandedDynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        .init(width: baseWidth + 100, height: baseHeight + 50)
+    }
+    
+    func expandedCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
+        (top: 20, bottom: 38)
+    }
+    
+    func expandedDynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
+        baseHeight * 0.5
+    }
+    
+    @MainActor
+    func compactView() -> AnyView {
+        AnyView(EmptyView())
+    }
+    
+    @MainActor
+    func expandedView() -> AnyView {
+        AnyView(NotificationExpandedView(count: count))
+    }
+}
+
+struct NotificationExpandedView: View {
+    let count: Int
+    
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "bell.badge.fill")
+                .font(.system(size: 24))
+                .foregroundStyle(.red)
+            
+            Text("\(count) New Notification\(count > 1 ? "s" : "")")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+}
