@@ -240,38 +240,9 @@ struct NowPlayingExpandedNotchView: View {
         snapshot.artist.trimmed.isEmpty ? locale.dn("notch.nowPlaying.unknownArtist", fallback: "Unknown Artist") : snapshot.artist
     }
     
-    private func displayAlbum(for snapshot: NowPlayingSnapshot) -> String {
-        snapshot.album.trimmed.isEmpty ? locale.dn("notch.nowPlaying.unknownAlbum", fallback: "Unknown Album") : snapshot.album
-    }
-    
     private func progressValue(elapsedTime: TimeInterval, duration: TimeInterval) -> CGFloat {
         guard duration > 0 else { return 0 }
         return min(max(CGFloat(elapsedTime / duration), 0), 1)
-    }
-    
-    private func formattedTime(_ time: TimeInterval) -> String {
-        guard time.isFinite else { return "--:--" }
-        
-        let totalSeconds = max(0, Int(time.rounded()))
-        let hours = totalSeconds / 3600
-        let minutes = (totalSeconds % 3600) / 60
-        let seconds = totalSeconds % 60
-        
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
-        }
-        
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-
-    private func playbackStatusColor(for snapshot: NowPlayingSnapshot) -> Color {
-        if nowPlayingViewModel.snapshot == nil {
-            return .white.opacity(0.48)
-        }
-        
-        return snapshot.isPlaying ?
-        Color(red: 0.97, green: 0.73, blue: 0.32) :
-            .white.opacity(0.48)
     }
 
     private func progressTick(for snapshot: NowPlayingSnapshot) -> TimeInterval {
@@ -289,7 +260,6 @@ struct NowPlayingExpandedNotchView: View {
 
 // MARK: - Components
 
-/// Thin scrub bar with elapsed and remaining time underneath. Grows with a spring on hover or drag.
 private struct NotchTimelineBar: View {
     @Environment(\.onScrubbingChanged) private var onScrubbingChanged
 
@@ -392,7 +362,6 @@ private struct NotchTimelineBar: View {
     }
 }
 
-/// Small icon of the app that is playing, shown on the artwork corner.
 private struct PlaybackSourceBadge: View {
     let bundleIdentifier: String?
 
@@ -427,7 +396,6 @@ private struct PlaybackSourceBadge: View {
     }
 }
 
-/// Apple-style staggered spring entrance: each section rises, scales up and unblurs slightly after the previous one.
 private struct NowPlayingStaggeredEntrance: ViewModifier {
     let index: Int
     let isVisible: Bool
