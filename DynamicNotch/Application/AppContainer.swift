@@ -122,5 +122,14 @@ final class AppContainer {
                 LockScreenSoundPlayer()
         )
         self.externalDrivesMonitor = ExternalDrivesMonitor()
+        
+        // DEBUG: Trigger a fake notification after 5 seconds
+        // This is just to test the notification dot system
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
+            guard let self = self else { return }
+            let notificationContent = NotificationContent(count: 2, notchViewModel: self.notchViewModel)
+            self.notchViewModel.send(.showLiveActivity(notificationContent))
+            print("🔔 Debug notification triggered!")
+        }
     }
 }
