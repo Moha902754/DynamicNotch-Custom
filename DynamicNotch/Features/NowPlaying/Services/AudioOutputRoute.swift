@@ -39,7 +39,7 @@ struct AudioOutputRoute: Identifiable, Equatable {
                 return "hifispeaker.fill"
             }
 
-            return "headphones"
+            return "airpodspro"
 
         case kAudioDeviceTransportTypeBuiltIn:
             if lowercaseName.contains("speaker") {
@@ -56,7 +56,7 @@ struct AudioOutputRoute: Identifiable, Equatable {
             return "tv"
 
         case kAudioDeviceTransportTypeUSB, kAudioDeviceTransportTypeThunderbolt:
-            return lowercaseName.contains("headphone") ? "headphones" : "hifispeaker.fill"
+            if lowercaseName.contains("airpods max") { return "airpodsmax" }\n            if lowercaseName.contains("airpods") { return "airpodspro" }\n            return lowercaseName.contains("headphone") ? "headphones" : "hifispeaker.fill"
 
         default:
             return "speaker.wave.2.fill"

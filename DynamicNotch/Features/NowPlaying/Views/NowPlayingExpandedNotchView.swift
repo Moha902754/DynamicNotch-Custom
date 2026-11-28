@@ -175,61 +175,57 @@ struct NowPlayingExpandedNotchView: View {
 
     @ViewBuilder
     private func controlsSection(snapshot: NowPlayingSnapshot, appearance: NowPlayingAppearanceOptions) -> some View {
-        ZStack {
-            HStack(spacing: 12) {
-                PlayerControlButton(
-                    systemImage: "backward.fill",
-                    fontSize: 16,
-                    width: 30,
+        // Group them together in the center instead of stretching to the edges
+        HStack(spacing: 16) {
+            if appearance.showsFavoriteButton {
+                FavoriteTrackButton(
+                    nowPlayingViewModel: nowPlayingViewModel,
+                    width: 28,
                     height: 28,
-                    feedbackStyle: .backward
-                ) {
-                    nowPlayingViewModel.previousTrack()
-                }
-
-                PlayerControlButton(
-                    systemImage: snapshot.isPlaying ? "pause.fill" : "play.fill",
-                    fontSize: 20,
-                    width: 34,
-                    height: 30,
-                    feedbackStyle: .playPause
-                ) {
-                    nowPlayingViewModel.togglePlayPause()
-                }
-
-                PlayerControlButton(
-                    systemImage: "forward.fill",
-                    fontSize: 16,
-                    width: 30,
-                    height: 28,
-                    feedbackStyle: .forward
-                ) {
-                    nowPlayingViewModel.nextTrack()
-                }
+                    fontSize: 14
+                )
             }
 
-            HStack {
-                if appearance.showsFavoriteButton {
-                    FavoriteTrackButton(
-                        nowPlayingViewModel: nowPlayingViewModel,
-                        width: 28,
-                        height: 28,
-                        fontSize: 14
-                    )
-                }
+            PlayerControlButton(
+                systemImage: "backward.fill",
+                fontSize: 16,
+                width: 28,
+                height: 28,
+                feedbackStyle: .backward
+            ) {
+                nowPlayingViewModel.previousTrack()
+            }
 
-                Spacer()
+            PlayerControlButton(
+                systemImage: snapshot.isPlaying ? "pause.fill" : "play.fill",
+                fontSize: 20,
+                width: 32,
+                height: 28,
+                feedbackStyle: .playPause
+            ) {
+                nowPlayingViewModel.togglePlayPause()
+            }
 
-                if appearance.showsOutputDeviceButton {
-                    AudioOutputRoutePickerButton(
-                        nowPlayingViewModel: nowPlayingViewModel,
-                        width: 28,
-                        height: 28,
-                        fontSize: 14
-                    )
-                }
+            PlayerControlButton(
+                systemImage: "forward.fill",
+                fontSize: 16,
+                width: 28,
+                height: 28,
+                feedbackStyle: .forward
+            ) {
+                nowPlayingViewModel.nextTrack()
+            }
+
+            if appearance.showsOutputDeviceButton {
+                AudioOutputRoutePickerButton(
+                    nowPlayingViewModel: nowPlayingViewModel,
+                    width: 28,
+                    height: 28,
+                    fontSize: 14
+                )
             }
         }
+        .frame(maxWidth: .infinity, alignment: .center) // Centers the whole group
     }
 
     private func displayTitle(for snapshot: NowPlayingSnapshot) -> String {
