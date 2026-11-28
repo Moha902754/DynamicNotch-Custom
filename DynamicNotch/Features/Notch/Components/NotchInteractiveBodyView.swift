@@ -354,6 +354,7 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     var isExpandable: Bool { true }
     
     var count: Int
+    var notchViewModel: NotchViewModel? = nil
     
     @MainActor
     func dotView() -> AnyView {
