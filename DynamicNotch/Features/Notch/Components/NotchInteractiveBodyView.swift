@@ -367,11 +367,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 80, height: baseHeight)
+        .init(width: baseWidth + 110, height: baseHeight)
     }
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 80, height: baseHeight)
+        .init(width: baseWidth + 110, height: baseHeight)
     }
     
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
@@ -404,15 +404,14 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
                 
                 Spacer(minLength: 0) // Skips over the black notch in the middle
                 
-                // Right Wing: The Count Badge
+                // Right Wing: A perfectly round count badge
                 Text("\(count)")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.red))
+                    .frame(width: 16, height: 16)
+                    .background(Circle().fill(Color.red.opacity(0.9)))
             }
-            .padding(.horizontal, isNotchlessScreen ? 12.scaled(by: scale) : 22.scaled(by: scale))
+            .padding(.horizontal, isNotchlessScreen ? 14.scaled(by: scale) : 24.scaled(by: scale))
         )
     }
     
@@ -426,18 +425,47 @@ struct NotificationExpandedView: View {
     let count: Int
     let notchViewModel: NotchViewModel?
     
+    // Dummy data to simulate a list of notifications
+    private var mockNotifications: [(String, String, String)] {
+        if count == 1 {
+            return [("message.fill", "Messages", "Just now")]
+        }
+        return [
+            ("message.fill", "Messages", "Just now"),
+            ("envelope.fill", "Mail", "5m ago")
+        ]
+    }
+    
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "bell.badge.fill")
-                .font(.system(size: 24))
-                .foregroundStyle(.red)
-            
-            Text("\(count) New Notification\(count > 1 ? "s" : "")")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(0..<mockNotifications.count, id: \.self) { index in
+                let item = mockNotifications[index]
+                HStack(spacing: 10) {
+                    Image(systemName: item.0)
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(Color.red.opacity(0.8)))
+                    
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.1)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                        Text("New notification")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.white.opacity(0.5))
+                    }
+                    
+                    Spacer()
+                    
+                    Text(item.2)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.white.opacity(0.4))
+                }
+            }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
         .onTapGesture {
             guard let vm = notchViewModel else { return }
