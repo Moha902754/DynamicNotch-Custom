@@ -367,11 +367,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 110, height: baseHeight)
+        .init(width: baseWidth + 50, height: baseHeight)
     }
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 110, height: baseHeight)
+        .init(width: baseWidth + 50, height: baseHeight)
     }
     
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
@@ -397,21 +397,17 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     func compactView() -> AnyView {
         AnyView(
             HStack(spacing: 0) {
-                // Left Wing: The Bell
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.red)
                 
-                Spacer(minLength: 0) // Skips over the black notch in the middle
+                Spacer(minLength: 0)
                 
-                // Right Wing: A perfectly round count badge
                 Text("\(count)")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                    .frame(width: 16, height: 16)
-                    .background(Circle().fill(Color.red.opacity(0.9)))
             }
-            .padding(.horizontal, isNotchlessScreen ? 14.scaled(by: scale) : 24.scaled(by: scale))
+            .padding(.horizontal, isNotchlessScreen ? 12.scaled(by: scale) : 18.scaled(by: scale))
         )
     }
     
