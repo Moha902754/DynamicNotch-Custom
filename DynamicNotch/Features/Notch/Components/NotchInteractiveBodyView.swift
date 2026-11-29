@@ -367,11 +367,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 60, height: baseHeight)
+        .init(width: baseWidth + 70, height: baseHeight)
     }
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 50, height: baseHeight)
+        .init(width: baseWidth + 60, height: baseHeight)
     }
     
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
@@ -393,16 +393,15 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     @MainActor
     func compactView() -> AnyView {
         AnyView(
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.red)
                 Text("\(count)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         )
     }
     
