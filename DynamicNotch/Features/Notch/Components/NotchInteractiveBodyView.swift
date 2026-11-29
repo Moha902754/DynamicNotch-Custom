@@ -393,9 +393,17 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     @MainActor
     func compactView() -> AnyView {
         AnyView(
-            // GIANT RED BLOCK TEST
-            Color.red
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack(spacing: 6) {
+                Image(systemName: "bell.fill")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.red)
+                Text("\(count)")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            // Using a clear background so it blends into the notch
+            .background(Color.clear)
         )
     }
     
