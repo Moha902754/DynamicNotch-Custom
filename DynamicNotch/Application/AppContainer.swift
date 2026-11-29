@@ -23,6 +23,7 @@ final class AppContainer {
     let lockScreenManager: LockScreenManager
     let clockTimerController: any ClockTimerControlling
     let externalDrivesMonitor: ExternalDrivesMonitor
+    let notificationMonitor = NotificationMonitor()
 
     lazy var hardwareHUDMonitor: HardwareHUDMonitor = {
         MainActor.assumeIsolated {
@@ -123,13 +124,12 @@ final class AppContainer {
         )
         self.externalDrivesMonitor = ExternalDrivesMonitor()
         
-        // DEBUG: Trigger a fake notification after 5 seconds
-        // This is just to test the notification dot system
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
-            guard let self = self else { return }
-            let notificationContent = NotificationContent(count: 2, notchViewModel: self.notchViewModel)
-            self.notchViewModel.send(.showLiveActivity(notificationContent))
-            print("🔔 Debug notification triggered!")
+        // Bell dot: watches Dock badges and shows unseen ones beside the pill.
+        if !isRunningTests {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.notificationMonitor.start(notchViewModel: self.notchViewModel)
+            }
         }
     }
 }

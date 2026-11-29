@@ -96,20 +96,10 @@ struct NotchDotView: View {
                 }
             }
             .onLongPressGesture(minimumDuration: 0.35) {
-                // Force the engine to swap to whatever content this dot represents
-                if let downloadContent = content as? DownloadNotchContent {
-                    notchViewModel.send(.showLiveActivity(downloadContent))
-                } else {
-                    // For Timer, Screen Recording, etc. — send a showLiveActivity event
-                    notchViewModel.send(.showLiveActivity(content))
-                }
+                // Merge: this dot's activity takes the main pill with its compact view.
+                // Hovering or clicking the pill expands it, same as every other activity.
                 notchViewModel.setPreferredLiveActivity(id: content.id)
-                // Expand after a tiny delay so the swap processes
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
-                        notchViewModel.expandActiveLiveActivity()
-                    }
-                }
+                notchViewModel.send(.showLiveActivity(content))
             }
             .id(content.id)
             .transition(.scale(scale: 0.15, anchor: .leading).combined(with: .opacity))
@@ -326,23 +316,100 @@ struct CalendarDotView: View {
 
 // MARK: - Notification System
 
+struct NotificationApp: Equatable, Identifiable {
+    let key: String
+    let name: String
+    let bundleURL: URL?
+    let count: Int
+
+    var id: String { key }
+}
+
+struct NotificationAppIconView: View {
+    let bundleURL: URL?
+    let size: CGFloat
+
+    var body: some View {
+        if let bundleURL {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: bundleURL.path))
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: "app.fill")
+                .font(.system(size: size * 0.8))
+                .foregroundStyle(Color.white.opacity(0.6))
+                .frame(width: size, height: size)
+        }
+    }
+}
+
+/// Bell shown in the small dot beside the pill.
 struct NotificationDotView: View {
     var count: Int
-    
+
     var body: some View {
         ZStack {
             Image(systemName: "bell.fill")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white)
-            
-            if count > 0 {
-                Text("\(count)")
-                    .font(.system(size: 7, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 3)
-                    .background(Capsule().fill(Color.red))
-                    .offset(x: 6, y: -6)
-            }
+                .foregroundStyle(Color.white)
+                .symbolEffect(.bounce, value: count)
+                .offset(x: -1.5, y: -1)
+
+            Text(count > 9 ? "9+" : "\(count)")
+                .font(.system(size: 6.5, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 2)
+                .frame(minWidth: 9, minHeight: 9)
+                .background(Capsule().fill(Color.red))
+                .offset(x: 4.5, y: 4)
+        }
+    }
+}
+
+/// Compact pill content. The middle of the island is covered by the black base pill, so the
+/// bell goes in the left wing and the count in the right wing.
+struct NotificationCompactView: View {
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Image(systemName: "bell.fill")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Color.red)
+                .symbolEffect(.bounce, value: count)
+
+            Spacer(minLength: 0)
+
+            Text(count > 99 ? "99+" : "\(count)")
+                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Color.white)
+                .contentTransition(.numericText())
+        }
+        .padding(.horizontal, 11)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+@MainActor
+enum NotificationPanelActions {
+    /// Sends the notification back to the dot so the previous activity returns to the main pill.
+    static func returnToDot(notchViewModel: NotchViewModel, monitor: NotificationMonitor?) {
+        let id = NotchContentRegistry.Notifications.system.id
+
+        guard notchViewModel.displayedContent?.id == id,
+              notchViewModel.visibleActivities.contains(where: { $0.id != id }) else {
+            return
+        }
+
+        notchViewModel.setPreferredLiveActivity(id: nil)
+        notchViewModel.send(.hideLiveActivity(id: id))
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            guard let monitor, !monitor.unseen.isEmpty else { return }
+            notchViewModel.send(.showLiveActivity(monitor.makeContent()))
         }
     }
 }
@@ -352,127 +419,176 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     var priority: Int { NotchContentRegistry.Notifications.system.priority }
     var supportsDot: Bool { true }
     var isExpandable: Bool { true }
-    
-    var count: Int
-    var notchViewModel: NotchViewModel? = nil
-    
-    init(count: Int, notchViewModel: NotchViewModel? = nil) {
-        self.count = count
+
+    let apps: [NotificationApp]
+    weak var monitor: NotificationMonitor?
+    var notchViewModel: NotchViewModel?
+
+    init(apps: [NotificationApp], monitor: NotificationMonitor? = nil, notchViewModel: NotchViewModel? = nil) {
+        self.apps = apps
+        self.monitor = monitor
         self.notchViewModel = notchViewModel
     }
-    
+
+    var count: Int {
+        apps.reduce(0) { $0 + $1.count }
+    }
+
+    private var rowCount: Int {
+        max(1, min(apps.count, 3))
+    }
+
+    private var moreRowHeight: CGFloat {
+        apps.count > 3 ? 20 : 0
+    }
+
+    var windowLink: (@MainActor () -> Void)? {
+        guard let notchViewModel else { return nil }
+        let monitor = self.monitor
+
+        return {
+            NotificationPanelActions.returnToDot(notchViewModel: notchViewModel, monitor: monitor)
+        }
+    }
+
     @MainActor
     func dotView() -> AnyView {
         AnyView(NotificationDotView(count: count))
     }
-    
+
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 30, height: baseHeight)
+        .init(width: baseWidth + 70, height: baseHeight)
     }
-    
+
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 30, height: baseHeight)
+        .init(width: baseWidth + 60, height: baseHeight)
     }
-    
+
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 120, height: baseHeight + 60)
+        .init(width: baseWidth + 130, height: baseHeight + 22 + CGFloat(rowCount) * 30 + moreRowHeight)
     }
-    
+
     func expandedDynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 100, height: baseHeight + 50)
+        .init(width: baseWidth + 130, height: baseHeight + 14 + CGFloat(rowCount) * 30 + moreRowHeight)
     }
-    
+
     func expandedCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
         (top: 20, bottom: 38)
     }
-    
+
     func expandedDynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
         baseHeight * 0.5
     }
-    
-    @MainActor
-    @Environment(\.isNotchlessScreen) var isNotchlessScreen
-    @Environment(\.notchScale) var scale
 
+    @MainActor
     func compactView() -> AnyView {
-        AnyView(
-            HStack(spacing: 8) {
-                Image(systemName: "bell.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.red)
-                
-                Text("\(count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-            }
-        )
+        AnyView(NotificationCompactView(count: count))
     }
 
-    
     @MainActor
     func expandedView() -> AnyView {
-        AnyView(NotificationExpandedView(count: count, notchViewModel: notchViewModel))
+        AnyView(NotificationExpandedView(apps: apps, monitor: monitor, notchViewModel: notchViewModel))
     }
 }
 
+/// Small panel: one row per app with its icon, name and number of new items. No stored history.
 struct NotificationExpandedView: View {
-    let count: Int
+    let apps: [NotificationApp]
+    let monitor: NotificationMonitor?
     let notchViewModel: NotchViewModel?
-    
-    // Dummy data to simulate a list of notifications
-    private var mockNotifications: [(String, String, String)] {
-        if count == 1 {
-            return [("message.fill", "Messages", "Just now")]
-        }
-        return [
-            ("message.fill", "Messages", "Just now"),
-            ("envelope.fill", "Mail", "5m ago")
-        ]
-    }
-    
+
+    @Environment(\.isNotchlessScreen) private var isNotchlessScreen
+    @State private var appeared = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(0..<mockNotifications.count, id: \.self) { index in
-                let item = mockNotifications[index]
-                HStack(spacing: 10) {
-                    Image(systemName: item.0)
-                        .font(.system(size: 14))
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(Circle().fill(Color.red.opacity(0.8)))
-                    
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.1)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                        Text("New notification")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.5))
-                    }
-                    
-                    Spacer()
-                    
-                    Text(item.2)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.4))
+        VStack(spacing: 6) {
+            ForEach(Array(apps.prefix(3).enumerated()), id: \.element.id) { index, app in
+                Button {
+                    open(app)
+                } label: {
+                    row(app, index: index)
                 }
+                .buttonStyle(.plain)
+            }
+
+            if apps.count > 3 {
+                Text("+\(apps.count - 3) more")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.white.opacity(0.55))
+                    .frame(height: 14)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.top, isNotchlessScreen ? 30 : 42)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
         .onTapGesture {
-            guard let vm = notchViewModel else { return }
-            let id = NotchContentRegistry.Notifications.system.id
-            let content = vm.visibleActivities.first(where: { $0.id == id })
-            
-            vm.setPreferredLiveActivity(id: nil)
-            if let content {
-                vm.send(.hideLiveActivity(id: id))
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    vm.send(.showLiveActivity(content))
-                }
+            markSeen()
+        }
+        .onAppear {
+            appeared = true
+        }
+        .onDisappear {
+            appeared = false
+        }
+        .task {
+            // Looking at the panel for a moment counts as seeing the notifications.
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                monitor?.acknowledge()
             }
+        }
+    }
+
+    private func row(_ app: NotificationApp, index: Int) -> some View {
+        HStack(spacing: 10) {
+            NotificationAppIconView(bundleURL: app.bundleURL, size: 22)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+
+            Text(app.name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.white)
+                .lineLimit(1)
+
+            Spacer(minLength: 0)
+
+            Text(app.count > 99 ? "99+" : "\(app.count)")
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 7)
+                .frame(minWidth: 20, minHeight: 18)
+                .background(Capsule().fill(Color.red))
+        }
+        .frame(height: 24)
+        .contentShape(Rectangle())
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared ? 0 : 8)
+        .scaleEffect(appeared ? 1 : 0.92, anchor: .leading)
+        .animation(
+            .spring(response: 0.45, dampingFraction: 0.7).delay(Double(index) * 0.06),
+            value: appeared
+        )
+    }
+
+    private func open(_ app: NotificationApp) {
+        if let url = app.bundleURL {
+            NSWorkspace.shared.openApplication(
+                at: url,
+                configuration: NSWorkspace.OpenConfiguration(),
+                completionHandler: nil
+            )
+        }
+
+        markSeen()
+    }
+
+    private func markSeen() {
+        if let monitor {
+            monitor.acknowledge()
+        } else if let notchViewModel {
+            NotificationPanelActions.returnToDot(notchViewModel: notchViewModel, monitor: nil)
         }
     }
 }
