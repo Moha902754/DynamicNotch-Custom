@@ -401,9 +401,6 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            // Using a clear background so it blends into the notch
-            .background(Color.clear)
         )
     }
     
