@@ -10,9 +10,11 @@ struct NotchSurfaceContainerView: View {
                 contentOverlayWrapped
             }
             .overlay(alignment: .top) {
+                // Hide the black block ONLY when Notification is the primary content
                 if notchViewModel.isDynamicIsland,
                    notchViewModel.notchModel.baseWidth > 0,
-                   notchViewModel.notchModel.baseHeight > 0 {
+                   notchViewModel.notchModel.baseHeight > 0,
+                   notchViewModel.displayedContent?.id != NotchContentRegistry.Notifications.system.id {
                     DynamicIslandShape(cornerRadius: notchViewModel.notchModel.baseHeight * 0.5)
                         .fill(.black)
                         .frame(width: notchViewModel.notchModel.baseWidth, height: notchViewModel.notchModel.baseHeight)
