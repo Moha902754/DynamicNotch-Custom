@@ -396,20 +396,18 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
 
     func compactView() -> AnyView {
         AnyView(
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.red)
                 
-                Spacer(minLength: 0) // Pushes them to opposite ends
-                
                 Text("\(count)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
             }
-            .padding(.horizontal, 8) // Small padding so they don't touch the absolute edge
         )
     }
+
     
     @MainActor
     func expandedView() -> AnyView {
