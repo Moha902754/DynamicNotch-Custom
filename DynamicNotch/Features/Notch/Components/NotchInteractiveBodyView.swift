@@ -391,6 +391,9 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     @MainActor
+    @Environment(\.isNotchlessScreen) var isNotchlessScreen
+    @Environment(\.notchScale) var scale
+
     func compactView() -> AnyView {
         AnyView(
             HStack(spacing: 6) {
@@ -400,7 +403,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
                 Text("\(count)")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
+                
+                Spacer()
             }
+            .padding(.leading, isNotchlessScreen ? 8.scaled(by: scale) : 18.scaled(by: scale))
+            .padding(.trailing, isNotchlessScreen ? 12.scaled(by: scale) : 20.scaled(by: scale))
         )
     }
     
