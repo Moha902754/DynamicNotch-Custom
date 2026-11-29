@@ -367,11 +367,11 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 70, height: baseHeight)
+        .init(width: baseWidth + 90, height: baseHeight)
     }
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 60, height: baseHeight)
+        .init(width: baseWidth + 90, height: baseHeight)
     }
     
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
@@ -398,16 +398,14 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
         AnyView(
             HStack(spacing: 6) {
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.red)
                 Text("\(count)")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                
-                Spacer()
             }
-            .padding(.leading, isNotchlessScreen ? 8.scaled(by: scale) : 18.scaled(by: scale))
-            .padding(.trailing, isNotchlessScreen ? 12.scaled(by: scale) : 20.scaled(by: scale))
+            .frame(maxWidth: .infinity, alignment: .center) // Centers the content safely
+            .padding(.horizontal, 8) // Balanced padding so it doesn't clip
         )
     }
     
