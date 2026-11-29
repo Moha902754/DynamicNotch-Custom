@@ -396,17 +396,23 @@ struct NotificationContent: NotchContentProtocol, DynamicIslandCustomizable {
 
     func compactView() -> AnyView {
         AnyView(
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
+                // Left Wing: The Bell
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.red)
+                
+                Spacer(minLength: 0) // Skips over the black notch in the middle
+                
+                // Right Wing: The Count Badge
                 Text("\(count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 11, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Spacer(minLength: 0) // Pushes the bell to the left wing
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.red))
             }
-            .padding(.leading, isNotchlessScreen ? 10.scaled(by: scale) : 18.scaled(by: scale))
-            .padding(.trailing, isNotchlessScreen ? 10.scaled(by: scale) : 18.scaled(by: scale))
+            .padding(.horizontal, isNotchlessScreen ? 12.scaled(by: scale) : 22.scaled(by: scale))
         )
     }
     
